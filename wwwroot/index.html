@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitchen Queue | Service board</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="demo-data.js" defer></script>
+  <script src="sales-chart.js" defer></script>
+  <script src="dashboard.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">KQ</span><span>Kitchen Queue</span></a>
+    <div class="top-actions">
+      <span id="session-label" class="pill">Interactive demo</span>
+      <button id="open-login" class="button secondary" type="button">Staff sign-in</button>
+      <button id="logout" class="button secondary" type="button" hidden>Return to demo</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home-screen" class="demo-home" aria-labelledby="home-heading">
+      <div class="home-intro">
+        <p class="eyebrow">Restaurant operations</p>
+        <h1 id="home-heading">Kitchen Queue</h1>
+        <p>Follow an order from the front counter to the kitchen. Try either workspace with sample data. No sign-in required.</p>
+        <p class="staff-access-note">These two previews show how the app works. In a live deployment, staff sign in and access features based on their role.</p>
+      </div>
+      <div class="demo-choices">
+        <a id="open-admin-demo" class="demo-choice" href="#admin-demo">
+          <strong>See admin-side demo</strong><span>Dashboard and kitchen orders</span>
+        </a>
+        <a id="open-counter-demo" class="demo-choice" href="#counter-demo">
+          <strong>See counter-side demo</strong><span>Service board and new tickets</span>
+        </a>
+      </div>
+    </section>
+    <div id="workspace" hidden>
+      <nav id="workspace-nav" class="workspace-nav" aria-label="Kitchen workspace">
+        <a id="demo-home-link" class="button secondary" href="#demo-home">Demo home</a>
+        <button id="dashboard-link" class="button secondary" type="button">Dashboard</button>
+        <button id="orders-link" class="button secondary" type="button">Orders</button>
+      </nav>
+    <section class="hero" aria-labelledby="board-heading">
+      <div><p class="eyebrow">Kitchen operations</p><h1 id="board-heading">Service board</h1>
+        <p id="board-description">Try the counter-to-kitchen workflow using sample orders. No sign-in needed.</p></div>
+      <div class="hero-actions">
+        <button id="reset-demo" class="button ghost" type="button">Reset demo</button>
+        <button id="refresh-board" class="button ghost" type="button" hidden>Refresh board</button>
+        <button id="new-ticket" class="button accent" type="button">+ New ticket</button>
+      </div>
+    </section>
+
+    <p id="notice" role="status"></p>
+    <section id="dashboard" class="dashboard" aria-labelledby="dashboard-heading" hidden>
+      <h2 id="dashboard-heading" class="visually-hidden">Kitchen performance</h2>
+      <div class="metrics" id="dashboard-metrics" aria-label="Kitchen totals"></div>
+      <p id="analytics-note" class="analytics-note"></p>
+      <div class="dashboard-grid">
+        <section class="board" aria-labelledby="sales-heading">
+          <div class="sales-header">
+            <div><h3 id="sales-heading">Sales activity</h3><p class="panel-caption">Completed order value · INR</p></div>
+            <div id="sales-periods" class="period-selector" role="group" aria-label="Sales period">
+              <button type="button" data-sales-period="weekly" aria-pressed="true">Weekly</button>
+              <button type="button" data-sales-period="monthly" aria-pressed="false">Monthly</button>
+              <button type="button" data-sales-period="yearly" aria-pressed="false">Yearly</button>
+            </div>
+          </div>
+          <div id="sales-chart">
+            <div class="sales-summary"><strong id="sales-total"></strong><span id="sales-peak"></span></div>
+            <div class="sales-legend" aria-label="Chart legend">
+              <span class="legend-current">Selected period</span>
+              <span class="legend-previous">Previous period</span>
+            </div>
+            <canvas id="sales-canvas" aria-hidden="true"></canvas>
+            <details class="sales-data"><summary>View sales by period</summary><ul id="sales-values"></ul></details>
+          </div>
+          <p id="sales-unavailable" class="lane-empty" hidden>Sales figures are available in the Admin-side demo.</p>
+        </section>
+        <section class="board" aria-labelledby="sellers-heading">
+          <h3 id="sellers-heading">Best-selling dishes</h3>
+          <p class="panel-caption">Ranked by completed order value</p>
+          <ol id="best-sellers" class="dashboard-list"></ol>
+        </section>
+        <section class="board arrivals-panel" aria-labelledby="arrivals-heading">
+          <h3 id="arrivals-heading">Recent arrivals</h3>
+          <p class="panel-caption">Newest tickets first</p>
+          <p id="arrival-empty" class="lane-empty" hidden>No tickets have arrived.</p>
+          <ul id="arrival-list" class="dashboard-list"></ul>
+        </section>
+      </div>
+    </section>
+    <div id="orders-view">
+    <section class="metrics" id="metrics" aria-label="Queue totals"></section>
+
+    <section class="board" aria-labelledby="tickets-heading">
+      <div class="board-tools">
+        <div><h2 id="tickets-heading">Order tickets</h2><p id="results-summary"></p></div>
+        <div class="filters">
+          <label>Search <input id="search-orders" type="search" placeholder="Ticket, table, or dish"></label>
+          <label>Status <select id="filter-status"><option value="">All statuses</option></select></label>
+          <label>Sort <select id="sort-orders"><option value="oldest">Oldest first</option><option value="newest">Newest first</option></select></label>
+        </div>
+      </div>
+      <div class="lanes" id="order-lanes"></div>
+    </section>
+    </div>
+    </div>
+  </main>
+
+  <dialog id="login-dialog" aria-labelledby="login-heading">
+    <form id="login-form">
+      <div class="dialog-header"><h2 id="login-heading">Staff sign-in</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+      <p>Sign in to the staff workspace with your Counter or Kitchen account.</p>
+      <label>Username<input name="username" required autocomplete="username"></label>
+      <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+      <p class="dialog-error" role="alert"></p>
+      <div class="top-actions">
+        <button class="button secondary" type="button" data-close>Back to demo board</button>
+        <button class="button primary" type="submit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ticket-dialog" aria-labelledby="ticket-heading">
+    <form id="order-form">
+      <div class="dialog-header"><h2 id="ticket-heading">New order ticket</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+      <label>Table or pickup name<input name="table" maxlength="30" required placeholder="Table 8"></label>
+      <fieldset><legend>Order items</legend><div id="order-lines"></div>
+        <button id="add-line" class="button secondary" type="button">+ Add item</button>
+      </fieldset>
+      <label>Kitchen note <span class="optional">(optional)</span><input name="note" maxlength="80" placeholder="For example, sauce on the side"></label>
+      <p class="dialog-error" role="alert"></p>
+      <button class="button primary" type="submit">Send to queue</button>
+    </form>
+  </dialog>
+
+  <dialog id="details-dialog" aria-labelledby="details-heading">
+    <div class="dialog-header"><h2 id="details-heading">Ticket details</h2><button class="close" type="button" data-close aria-label="Close">×</button></div>
+    <div id="ticket-details"></div>
+  </dialog>
+
+  <datalist id="demo-dishes"></datalist>
+  <template id="line-template"><div class="order-line">
+    <label>Quantity<input name="quantity" type="number" min="1" max="99" value="1" required></label>
+    <label>Dish<input name="dish" list="demo-dishes" maxlength="75" required placeholder="Dish name"></label>
+    <button class="button secondary remove-line" type="button" aria-label="Remove item">−</button>
+  </div></template>
+</body>
+</html>
